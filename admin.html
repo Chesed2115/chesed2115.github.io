@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfcfa">
+  <meta name="robots" content="noindex, nofollow">
+  <title>管理 · Chesed</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2326497a'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --paper: #fcfcfa;
+      --ink: #1f2328;
+      --muted: #6c7076;
+      --line: #e6e4df;
+      --accent: #26497a;
+      --danger: #9c3a2a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: #d9e4f3; }
+
+    [hidden] { display: none !important; }
+
+    .page {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: clamp(3rem, 8vh, 5rem) clamp(1.375rem, 6vw, 2.5rem) 4rem;
+    }
+
+    .back {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-decoration: none;
+      transition: color 0.18s ease;
+    }
+
+    .back:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    @media (hover: hover) {
+      .back:hover { color: var(--accent); }
+    }
+
+    h1 {
+      margin: 0.9rem 0 0.3rem;
+      font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", SimSun, serif;
+      font-size: clamp(2.25rem, 6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      margin: 0;
+      color: #4b4f55;
+      font-size: 0.975rem;
+    }
+
+    .notice {
+      margin-top: 1.5rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .notice.ok { background: #f1f7f2; border-color: #cfe3d4; color: #2f6b45; }
+    .notice.error { background: #fbf3f1; border-color: #ecd2cc; color: #8f3324; }
+
+    .panel { margin-top: 2rem; }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    input[type="password"],
+    textarea {
+      display: block;
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid #d9d6cf;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      line-height: 1.7;
+    }
+
+    input[type="password"] {
+      font-family: ui-monospace, "SFMono-Regular", Consolas, "Courier New", monospace;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      min-height: 8.5rem;
+      resize: vertical;
+    }
+
+    input[type="password"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(38, 73, 122, 0.12);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.9rem;
+    }
+
+    .row.between { justify-content: space-between; }
+
+    .btn {
+      padding: 0.62rem 1.15rem;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      font: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: default; }
+
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.ghost { background: none; border-color: #d9d6cf; color: var(--ink); }
+    .btn.danger { background: none; border-color: #e4c9c3; color: var(--danger); }
+    .btn.solid-danger { background: var(--danger); color: #fff; }
+    .btn.small { padding: 0.35rem 0.8rem; font-size: 0.875rem; }
+
+    @media (hover: hover) {
+      .btn.primary:hover:not(:disabled) { background: #1d3a63; }
+      .btn.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+      .btn.danger:hover:not(:disabled) { background: #fbf3f1; border-color: var(--danger); }
+      .btn.solid-danger:hover:not(:disabled) { background: #85301f; }
+    }
+
+    .help {
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: #4b4f55;
+      font-size: 0.9rem;
+    }
+
+    .help summary {
+      color: var(--accent);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .help ol { margin: 0.7rem 0 0; padding-left: 1.35rem; }
+    .help li { margin-bottom: 0.35rem; }
+    .help a { color: var(--accent); }
+
+    .help code {
+      padding: 0.1em 0.35em;
+      border-radius: 3px;
+      background: #f2f1ec;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, "Courier New", monospace;
+      font-size: 0.85em;
+      overflow-wrap: anywhere;
+    }
+
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .bar b { color: var(--ink); font-weight: 600; }
+
+    .composer { margin-top: 1.5rem; }
+    .hint { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+    .manage { margin-top: 2.75rem; }
+
+    .manage h2 {
+      margin: 0 0 0.5rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    .admin-list { border-top: 1px solid var(--line); }
+
+    .admin-post {
+      padding: 1.05rem 0.25rem 1.1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .admin-post time {
+      color: var(--muted);
+      font-size: 0.8125rem;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .admin-body {
+      margin: 0.35rem 0 0;
+      font-size: 0.975rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .empty-admin {
+      margin: 0;
+      padding: 1.05rem 0.25rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    .edit-area { margin-top: 0.35rem; }
+
+    footer {
+      margin-top: 4.5rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    dialog.confirm {
+      width: min(24rem, calc(100vw - 2.5rem));
+      max-width: none;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 18px 50px rgba(20, 30, 50, 0.22);
+    }
+
+    dialog.confirm::backdrop { background: rgba(31, 35, 40, 0.35); }
+
+    .confirm-body { padding: 1.4rem 1.5rem 0.25rem; }
+
+    .confirm-body h3 {
+      margin: 0 0 0.4rem;
+      font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", SimSun, serif;
+      font-size: 1.2rem;
+    }
+
+    .confirm-body p {
+      margin: 0;
+      color: #4b4f55;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.55rem;
+      padding: 1rem 1.5rem 1.35rem;
+    }
+
+    @media (max-width: 520px) {
+      .page { padding-top: 2.5rem; }
+      .admin-post { padding: 1rem 0.15rem 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <a class="back" href="index.html">&larr; 回首頁</a>
+      <h1>管理</h1>
+      <p class="lead" id="lead">輸入 GitHub 令牌後，才能發佈或修改記錄。</p>
+    </header>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <!-- 未登入：只顯示這一塊 -->
+    <section class="panel" id="login-view">
+      <form id="login-form" autocomplete="off">
+        <label for="token-input">GitHub 令牌</label>
+        <input id="token-input" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_… 或 ghp_…" required>
+        <div class="row">
+          <button class="btn primary" type="submit" id="login-btn">登入</button>
+        </div>
+      </form>
+
+      <details class="help">
+        <summary>令牌怎麼來？</summary>
+        <ol>
+          <li>打開 GitHub 的 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Fine-grained tokens 建立頁</a>，用主頁主人的帳號登入。</li>
+          <li>Token name 隨便填，例如 <code>homepage-blog</code>；Expiration 選你喜歡的期限。</li>
+          <li>Repository access 選 <b>Only select repositories</b>，只勾 <code>chesed2115.github.io</code>。</li>
+          <li>Permissions &rarr; Repository permissions &rarr; <b>Contents</b> 設為 <b>Read and write</b>。</li>
+          <li>按 Generate token，把產生的字串貼到上面。</li>
+        </ol>
+        <p>令牌只會存在這台裝置的瀏覽器裡，不會上傳到別的地方；換裝置或清除瀏覽器資料後要重新貼一次。覺得外洩就到 GitHub 撤銷它。</p>
+      </details>
+    </section>
+
+    <!-- 登入後 -->
+    <section id="app-view" hidden>
+      <div class="bar">
+        <span>已登入：<b id="who">&nbsp;</b></span>
+        <button class="btn ghost small" type="button" id="logout-btn">登出</button>
+      </div>
+
+      <form id="compose-form" class="composer">
+        <label for="new-content">寫一段話</label>
+        <textarea id="new-content" rows="6" placeholder="寫點什麼…"></textarea>
+        <div class="row between">
+          <span class="hint" id="new-count">0 字</span>
+          <button class="btn primary" type="submit" id="publish-btn">發佈</button>
+        </div>
+      </form>
+
+      <section class="manage" aria-labelledby="manage-title">
+        <h2 id="manage-title">已發佈</h2>
+        <div id="admin-list" class="admin-list"></div>
+      </section>
+    </section>
+
+    <footer>&copy; 2026 Chesed</footer>
+  </main>
+
+  <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-title">
+    <div class="confirm-body">
+      <h3 id="confirm-title">確定嗎？</h3>
+      <p id="confirm-text"></p>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn ghost" type="button" id="confirm-cancel">取消</button>
+      <button class="btn primary" type="button" id="confirm-ok">確定</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 這些都是公開資料，倉庫本身是公開的；真正能寫入的只有你貼上的令牌
+      var OWNER = 'Chesed2115';
+      var REPO = 'chesed2115.github.io';
+      var BRANCH = 'main';
+      var FILE = 'data/posts.json';
+      var API = 'https://api.github.com';
+      var KEY = 'chesed-homepage-admin-token';
+
+      function $(id) { return document.getElementById(id); }
+
+      var loginView = $('login-view');
+      var appView = $('app-view');
+      var notice = $('notice');
+      var lead = $('lead');
+      var loginForm = $('login-form');
+      var tokenInput = $('token-input');
+      var loginBtn = $('login-btn');
+      var logoutBtn = $('logout-btn');
+      var whoEl = $('who');
+      var composeForm = $('compose-form');
+      var newContent = $('new-content');
+      var newCount = $('new-count');
+      var publishBtn = $('publish-btn');
+      var listEl = $('admin-list');
+      var confirmDialog = $('confirm-dialog');
+      var confirmTitle = $('confirm-title');
+      var confirmText = $('confirm-text');
+      var confirmOk = $('confirm-ok');
+      var confirmCancel = $('confirm-cancel');
+
+      var state = {
+        token: null,
+        login: null,
+        posts: [],
+        editingId: null,
+        focusEdit: false,
+        busy: false,
+        noticeTimer: null
+      };
+
+      var pendingConfirm = null;
+
+      var timeFormat = new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      });
+
+      function AuthError(message) { this.name = 'AuthError'; this.message = message; }
+      AuthError.prototype = Object.create(Error.prototype);
+
+      function RequestError(message, status) { this.name = 'RequestError'; this.message = message; this.status = status || 0; }
+      RequestError.prototype = Object.create(Error.prototype);
+
+      // ---------- 小工具 ----------
+
+      function showNotice(text, kind) {
+        clearTimeout(state.noticeTimer);
+        notice.textContent = text;
+        notice.className = 'notice ' + (kind === 'ok' ? 'ok' : 'error');
+        notice.hidden = false;
+        if (kind === 'ok') {
+          state.noticeTimer = setTimeout(function () { notice.hidden = true; }, 7000);
+        }
+      }
+
+      function hideNotice() {
+        clearTimeout(state.noticeTimer);
+        notice.hidden = true;
+      }
+
+      function normalize(text) {
+        return String(text).replace(/\r\n?/g, '\n').trim();
+      }
+
+      function formatTime(iso) {
+        var date = new Date(iso);
+        return isNaN(date.getTime()) ? String(iso) : timeFormat.format(date);
+      }
+
+      function makeId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function encodeBase64(text) {
+        var bytes = new TextEncoder().encode(text);
+        var binary = '';
+        var chunk = 0x8000;
+        for (var i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      function decodeBase64(text) {
+        var binary = atob(String(text).replace(/\s/g, ''));
+        var bytes = Uint8Array.from(binary, function (ch) { return ch.charCodeAt(0); });
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      function updateCount() {
+        newCount.textContent = newContent.value.length + ' 字';
+      }
+
+      function makeButton(text, className, onClick) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = className;
+        btn.textContent = text;
+        btn.addEventListener('click', onClick);
+        return btn;
+      }
+
+      function emptyAdmin(text) {
+        var p = document.createElement('p');
+        p.className = 'empty-admin';
+        p.textContent = text;
+        return p;
+      }
+
+      // ---------- 確認視窗（不用瀏覽器原生 confirm） ----------
+
+      function askConfirm(options) {
+        return new Promise(function (resolve) {
+          if (pendingConfirm) {
+            var previous = pendingConfirm;
+            pendingConfirm = null;
+            previous(false);
+          }
+          pendingConfirm = resolve;
+          confirmTitle.textContent = options.title;
+          confirmText.textContent = options.text;
+          confirmOk.textContent = options.okText || '確定';
+          confirmOk.className = 'btn ' + (options.danger ? 'solid-danger' : 'primary');
+          confirmDialog.showModal();
+          confirmOk.focus();
+        });
+      }
+
+      function settleConfirm(value) {
+        if (!pendingConfirm) return;
+        var resolve = pendingConfirm;
+        pendingConfirm = null;
+        confirmDialog.close();
+        resolve(value);
+      }
+
+      confirmOk.addEventListener('click', function () { settleConfirm(true); });
+      confirmCancel.addEventListener('click', function () { settleConfirm(false); });
+      confirmDialog.addEventListener('cancel', function (event) {
+        event.preventDefault();
+        settleConfirm(false);
+      });
+
+      // ---------- GitHub API ----------
+
+      function authHeaders(token) {
+        return {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        };
+      }
+
+      // 登入時確認：令牌有效、是主人的帳號、對這個倉庫有寫入權限
+      async function verifyToken(token) {
+        var res;
+        try {
+          res = await fetch(API + '/user', { headers: authHeaders(token), cache: 'no-store' });
+        } catch (err) {
+          throw new RequestError('連不上 GitHub，請檢查網路後再試。');
+        }
+        if (res.status === 401) throw new AuthError('令牌無效或已過期。');
+        if (!res.ok) throw new RequestError('驗證令牌時 GitHub 回應了 ' + res.status + '，請稍後再試。', res.status);
+        var user = await res.json();
+        if (!user || String(user.login).toLowerCase() !== OWNER.toLowerCase()) {
+          throw new AuthError('這個令牌不屬於主頁主人 ' + OWNER + ' 的帳號。');
+        }
+
+        var repoRes;
+        try {
+          repoRes = await fetch(API + '/repos/' + OWNER + '/' + REPO, { headers: authHeaders(token), cache: 'no-store' });
+        } catch (err) {
+          throw new RequestError('連不上 GitHub，請檢查網路後再試。');
+        }
+        if (repoRes.status === 404) {
+          throw new AuthError('這個令牌沒有 ' + OWNER + '/' + REPO + ' 倉庫的權限。');
+        }
+        if (!repoRes.ok) throw new RequestError('檢查倉庫權限時 GitHub 回應了 ' + repoRes.status + '，請稍後再試。', repoRes.status);
+        var repo = await repoRes.json();
+        if (!repo.permissions || !repo.permissions.push) {
+          throw new AuthError('這個令牌只有讀取權限；請把倉庫的 Contents 權限設為 Read and write。');
+        }
+        return user.login;
+      }
+
+      async function apiRequest(method, path, body) {
+        var headers = authHeaders(state.token);
+        var options = { method: method, headers: headers, cache: 'no-store' };
+        if (body !== undefined) {
+          headers['Content-Type'] = 'application/json';
+          options.body = JSON.stringify(body);
+        }
+        try {
+          return await fetch(API + path, options);
+        } catch (err) {
+          throw new RequestError('連不上 GitHub，請檢查網路後再試。');
+        }
+      }
+
+      async function httpError(res) {
+        if (res.status === 401) return new AuthError('令牌無效或已過期，請重新登入。');
+        if (res.status === 403) {
+          var data = null;
+          try { data = await res.json(); } catch (err) { /* 忽略 */ }
+          if (data && /rate limit/i.test(String(data.message || ''))) {
+            return new RequestError('GitHub 暫時限制了請求次數，請稍後再試。', 403);
+          }
+          return new AuthError('這個令牌沒有寫入權限（需要 Contents: Read and write）。');
+        }
+        if (res.status === 404) return new RequestError('找不到文章資料，請確認令牌有 ' + REPO + ' 倉庫的權限。', 404);
+        return new RequestError('GitHub 回應了 ' + res.status + '，請稍後再試。', res.status);
+      }
+
+      async function readPosts() {
+        var res = await apiRequest('GET', '/repos/' + OWNER + '/' + REPO + '/contents/' + FILE + '?ref=' + BRANCH);
+        if (!res.ok) throw await httpError(res);
+        var data = await res.json();
+        var json;
+        try {
+          json = JSON.parse(decodeBase64(data.content || ''));
+        } catch (err) {
+          throw new RequestError('文章資料格式有誤，這次沒有進行任何修改。');
+        }
+        if (!json || !Array.isArray(json.posts)) {
+          throw new RequestError('文章資料格式有誤，這次沒有進行任何修改。');
+        }
+        json.posts = json.posts.filter(function (post) {
+          return post && typeof post.id === 'string' && typeof post.content === 'string' && !isNaN(Date.parse(post.createdAt));
+        });
+        return { json: json, sha: data.sha };
+      }
+
+      // 讀最新 -> 改 -> 寫回；遇到 409（別人剛改過）就重讀再做一次
+      async function savePosts(change, message) {
+        for (var attempt = 0; attempt < 4; attempt++) {
+          var current = await readPosts();
+          var json = current.json;
+          change(json);
+          json.version = 1;
+          json.posts.sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); });
+
+          var res = await apiRequest('PUT', '/repos/' + OWNER + '/' + REPO + '/contents/' + FILE, {
+            message: message,
+            content: encodeBase64(JSON.stringify(json, null, 2) + '\n'),
+            sha: current.sha,
+            branch: BRANCH
+          });
+
+          if (res.status === 409) {
+            await new Promise(function (resolve) { setTimeout(resolve, 350); });
+            continue;
+          }
+          if (!res.ok) throw await httpError(res);
+          return json;
+        }
+        throw new RequestError('文章剛剛被其他地方更新過，請再試一次。', 409);
+      }
+
+      // ---------- 畫面切換 ----------
+
+      function toggleView(loggedIn) {
+        loginView.hidden = loggedIn;
+        appView.hidden = !loggedIn;
+        lead.textContent = loggedIn
+          ? '寫一段話，發佈後會出現在主頁的「記錄」區，最新的在最上面。'
+          : '輸入 GitHub 令牌後，才能發佈或修改記錄。';
+      }
+
+      function forgetSession() {
+        try { localStorage.removeItem(KEY); } catch (err) { /* 忽略 */ }
+        state.token = null;
+        state.login = null;
+        state.posts = [];
+        state.editingId = null;
+        state.focusEdit = false;
+        state.busy = false;
+      }
+
+      function handleAuthLost(message) {
+        forgetSession();
+        toggleView(false);
+        publishBtn.disabled = false;
+        publishBtn.textContent = '發佈';
+        showNotice(message || '令牌已失效，請重新登入。', 'error');
+        tokenInput.focus();
+      }
+
+      // ---------- 後台文章列表 ----------
+
+      async function loadAdminPosts() {
+        listEl.textContent = '';
+        listEl.appendChild(emptyAdmin('載入中…'));
+        try {
+          var current = await readPosts();
+          state.posts = current.json.posts;
+          state.editingId = null;
+          renderAdminList();
+        } catch (err) {
+          if (err instanceof AuthError) { handleAuthLost(err.message); return; }
+          listEl.textContent = '';
+          listEl.appendChild(emptyAdmin('文章列表載入失敗：' + (err.message || '請稍後再試。')));
+        }
+      }
+
+      function previewOf(text) {
+        var flat = String(text).replace(/\s+/g, ' ');
+        return flat.length > 36 ? flat.slice(0, 36) + '…' : flat;
+      }
+
+      function renderAdminList() {
+        listEl.textContent = '';
+
+        if (!state.posts.length) {
+          listEl.appendChild(emptyAdmin('還沒有文章，寫第一篇吧。'));
+          return;
+        }
+
+        state.posts.forEach(function (post) {
+          var item = document.createElement('article');
+          item.className = 'admin-post';
+
+          var time = document.createElement('time');
+          time.dateTime = post.createdAt;
+          time.textContent = formatTime(post.createdAt);
+          item.appendChild(time);
+
+          if (state.editingId === post.id) {
+            var textarea = document.createElement('textarea');
+            textarea.className = 'edit-area';
+            textarea.rows = 6;
+            textarea.value = post.content;
+            textarea.setAttribute('aria-label', '編輯記錄內容');
+            item.appendChild(textarea);
+
+            var actions = document.createElement('div');
+            actions.className = 'admin-actions';
+            var saveBtn = makeButton('儲存', 'btn primary small', function () {
+              requestSave(post, textarea, saveBtn);
+            });
+            var cancelBtn = makeButton('取消', 'btn ghost small', function () {
+              if (state.busy) return;
+              state.editingId = null;
+              renderAdminList();
+            });
+            actions.appendChild(saveBtn);
+            actions.appendChild(cancelBtn);
+            item.appendChild(actions);
+          } else {
+            var body = document.createElement('p');
+            body.className = 'admin-body';
+            body.textContent = post.content;
+            item.appendChild(body);
+
+            var row = document.createElement('div');
+            row.className = 'admin-actions';
+            var editBtn = makeButton('編輯', 'btn ghost small', function () {
+              if (state.busy) return;
+              state.editingId = post.id;
+              state.focusEdit = true;
+              renderAdminList();
+            });
+            var delBtn = makeButton('刪除', 'btn danger small', function () {
+              requestDelete(post, delBtn);
+            });
+            row.appendChild(editBtn);
+            row.appendChild(delBtn);
+            item.appendChild(row);
+          }
+
+          listEl.appendChild(item);
+        });
+
+        if (state.focusEdit) {
+          state.focusEdit = false;
+          var active = listEl.querySelector('textarea.edit-area');
+          if (active) {
+            active.focus();
+            active.setSelectionRange(active.value.length, active.value.length);
+          }
+        }
+      }
+
+      function requestSave(post, textarea, btn) {
+        if (state.busy) return;
+        var content = normalize(textarea.value);
+        if (!content) {
+          showNotice('內容不能是空白。', 'error');
+          textarea.focus();
+          return;
+        }
+        if (content === post.content) {
+          state.editingId = null;
+          renderAdminList();
+          showNotice('內容沒有變動。', 'ok');
+          return;
+        }
+
+        askConfirm({
+          title: '儲存這篇修改？',
+          text: '儲存後，前台會換成新的內容。',
+          okText: '確定儲存'
+        }).then(async function (ok) {
+          if (!ok || state.busy) return;
+          state.busy = true;
+          btn.disabled = true;
+          btn.textContent = '儲存中…';
+          try {
+            var json = await savePosts(function (data) {
+              var target = data.posts.find(function (p) { return p.id === post.id; });
+              if (!target) throw new RequestError('這篇文章已經不在了，請重新整理。');
+              target.content = content;
+              target.updatedAt = new Date().toISOString();
+            }, 'blog: 修改記錄');
+            state.posts = json.posts;
+            state.editingId = null;
+            state.busy = false;
+            renderAdminList();
+            showNotice('已儲存修改。網站通常 1–2 分鐘內更新。', 'ok');
+          } catch (err) {
+            state.busy = false;
+            if (err instanceof AuthError) { handleAuthLost(err.message); return; }
+            showNotice(err.message || '儲存失敗，請再試一次。', 'error');
+            btn.disabled = false;
+            btn.textContent = '儲存';
+          }
+        });
+      }
+
+      function requestDelete(post, btn) {
+        if (state.busy) return;
+        askConfirm({
+          title: '刪除這篇記錄？',
+          text: '「' + previewOf(post.content) + '」刪除後就無法復原。',
+          okText: '確定刪除',
+          danger: true
+        }).then(async function (ok) {
+          if (!ok || state.busy) return;
+          state.busy = true;
+          btn.disabled = true;
+          btn.textContent = '刪除中…';
+          try {
+            var json = await savePosts(function (data) {
+              var index = data.posts.findIndex(function (p) { return p.id === post.id; });
+              if (index === -1) throw new RequestError('這篇文章已經不在了，請重新整理。');
+              data.posts.splice(index, 1);
+            }, 'blog: 刪除記錄');
+            state.posts = json.posts;
+            if (state.editingId === post.id) state.editingId = null;
+            state.busy = false;
+            renderAdminList();
+            showNotice('已刪除。網站通常 1–2 分鐘內更新。', 'ok');
+          } catch (err) {
+            state.busy = false;
+            if (err instanceof AuthError) { handleAuthLost(err.message); return; }
+            showNotice(err.message || '刪除失敗，請再試一次。', 'error');
+            btn.disabled = false;
+            btn.textContent = '刪除';
+          }
+        });
+      }
+
+      // ---------- 事件 ----------
+
+      newContent.addEventListener('input', updateCount);
+
+      composeForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (state.busy) return;
+        var content = normalize(newContent.value);
+        if (!content) {
+          showNotice('寫點內容再發佈。', 'error');
+          newContent.focus();
+          return;
+        }
+
+        state.busy = true;
+        publishBtn.disabled = true;
+        publishBtn.textContent = '發佈中…';
+        try {
+          var now = new Date().toISOString();
+          var post = { id: makeId(), content: content, createdAt: now, updatedAt: now };
+          var json = await savePosts(function (data) { data.posts.push(post); }, 'blog: 新增記錄');
+          state.posts = json.posts;
+          state.editingId = null;
+          newContent.value = '';
+          updateCount();
+          renderAdminList();
+          showNotice('已發佈。網站通常 1–2 分鐘內更新。', 'ok');
+        } catch (err) {
+          if (err instanceof AuthError) { handleAuthLost(err.message); return; }
+          showNotice(err.message || '發佈失敗，請再試一次。', 'error');
+        } finally {
+          state.busy = false;
+          publishBtn.disabled = false;
+          publishBtn.textContent = '發佈';
+        }
+      });
+
+      loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (state.busy) return;
+        var candidate = tokenInput.value.trim();
+        if (!candidate) {
+          showNotice('請先貼上 GitHub 令牌。', 'error');
+          tokenInput.focus();
+          return;
+        }
+
+        state.busy = true;
+        loginBtn.disabled = true;
+        loginBtn.textContent = '驗證中…';
+        try {
+          var login = await verifyToken(candidate);
+          state.token = candidate;
+          state.login = login;
+          try { localStorage.setItem(KEY, candidate); } catch (err) { /* 無痕模式也能用，只是不記住 */ }
+          tokenInput.value = '';
+          hideNotice();
+          toggleView(true);
+          whoEl.textContent = login;
+          state.busy = false;
+          await loadAdminPosts();
+        } catch (err) {
+          showNotice(err.message || '登入失敗，請再試一次。', 'error');
+          tokenInput.focus();
+        } finally {
+          state.busy = false;
+          loginBtn.disabled = false;
+          loginBtn.textContent = '登入';
+        }
+      });
+
+      logoutBtn.addEventListener('click', function () {
+        if (state.busy) return;
+        forgetSession();
+        newContent.value = '';
+        updateCount();
+        toggleView(false);
+        hideNotice();
+        tokenInput.value = '';
+        tokenInput.focus();
+      });
+
+      // 開頁時如果這台裝置存過令牌，先驗證再用
+      (async function boot() {
+        updateCount();
+        toggleView(false);
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (err) { /* 忽略 */ }
+        if (!saved) return;
+
+        state.token = saved;
+        loginBtn.disabled = true;
+        loginBtn.textContent = '驗證中…';
+        try {
+          var login = await verifyToken(saved);
+          state.login = login;
+          whoEl.textContent = login;
+          toggleView(true);
+          await loadAdminPosts();
+        } catch (err) {
+          if (err instanceof AuthError) {
+            forgetSession();
+            toggleView(false);
+          }
+          showNotice(err.message || '無法驗證已儲存的令牌，請再試一次。', 'error');
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = '登入';
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

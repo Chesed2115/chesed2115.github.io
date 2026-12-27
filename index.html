@@ -71,7 +71,8 @@
       border-top: 1px solid var(--line);
     }
 
-    .contact h2 {
+    .contact h2,
+    .blog h2 {
       margin: 0 0 0.5rem;
       font-size: 0.8125rem;
       font-weight: 600;
@@ -133,16 +134,87 @@
       border-radius: 2px;
     }
 
+    /* 記錄：只讀的文章列表，最新的在最上面 */
+    .blog { margin-top: 3.25rem; }
+
+    .post-list { border-top: 1px solid var(--line); }
+
+    .post {
+      padding: 1.05rem 0.25rem 1.15rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .post-time {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .post-body {
+      margin: 0;
+      font-size: 0.975rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .post-empty {
+      margin: 0;
+      padding: 1.05rem 0.25rem;
+      color: var(--muted);
+      font-size: 0.9375rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .post-retry {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
     footer {
       margin-top: 4.5rem;
       font-size: 0.8125rem;
       color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .admin-link {
+      color: inherit;
+      text-decoration: none;
+      opacity: 0.55;
+      transition: opacity 0.18s ease, color 0.18s ease;
+    }
+
+    .admin-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      .admin-link:hover { opacity: 1; color: var(--accent); }
     }
 
     @media (max-width: 520px) {
       .page { padding-top: 4.25rem; }
       .rule { margin: 2.5rem 0 2rem; }
       .contact-list a { padding: 1rem 0.15rem; }
+      .blog { margin-top: 2.75rem; }
+      .post { padding: 1rem 0.15rem 1.05rem; }
     }
   </style>
 </head>
@@ -176,7 +248,98 @@
       </ul>
     </section>
 
-    <footer>&copy; 2026 Chesed</footer>
+    <!-- 文章由管理頁寫入 data/posts.json，這裡只負責顯示 -->
+    <section class="blog" aria-labelledby="blog-title">
+      <h2 id="blog-title">記錄</h2>
+      <div class="post-list" id="post-list">
+        <p class="post-empty">還沒有記錄。</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Chesed</span>
+      <a class="admin-link" href="admin.html">管理</a>
+    </footer>
   </main>
+
+  <script>
+    (function () {
+      var list = document.getElementById('post-list');
+
+      var timeFormat = new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      });
+
+      function emptyLine(text) {
+        var p = document.createElement('p');
+        p.className = 'post-empty';
+        p.textContent = text;
+        return p;
+      }
+
+      function render(posts) {
+        list.textContent = '';
+        var valid = posts.filter(function (post) {
+          return post && typeof post.content === 'string' && !isNaN(Date.parse(post.createdAt));
+        }).sort(function (a, b) {
+          return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+        });
+
+        if (!valid.length) {
+          list.appendChild(emptyLine('還沒有記錄。'));
+          return;
+        }
+
+        valid.forEach(function (post) {
+          var item = document.createElement('article');
+          item.className = 'post';
+
+          var time = document.createElement('time');
+          time.className = 'post-time';
+          time.dateTime = post.createdAt;
+          time.textContent = timeFormat.format(new Date(post.createdAt));
+
+          var body = document.createElement('p');
+          body.className = 'post-body';
+          body.textContent = post.content;
+
+          item.appendChild(time);
+          item.appendChild(body);
+          list.appendChild(item);
+        });
+      }
+
+      function load() {
+        fetch('data/posts.json?v=' + Date.now(), { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            render(data && Array.isArray(data.posts) ? data.posts : []);
+          })
+          .catch(function () {
+            list.textContent = '';
+            var line = emptyLine('記錄暫時無法載入。');
+            var retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'post-retry';
+            retry.textContent = '重試';
+            retry.addEventListener('click', load);
+            line.appendChild(document.createTextNode(' '));
+            line.appendChild(retry);
+            list.appendChild(line);
+          });
+      }
+
+      load();
+    })();
+  </script>
 </body>
 </html>
